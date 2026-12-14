@@ -1,0 +1,9 @@
+services:
+  grand-luxury-tree:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: grand-luxury-tree-app
+    ports:
+      - "${TREE_HOST_PORT:-37422}:8422"
+    restart: unless-stopped
