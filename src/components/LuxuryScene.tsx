@@ -1,4 +1,4 @@
-import { Environment, OrbitControls, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls, Sparkles } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useRef } from 'react';
@@ -97,8 +97,49 @@ export function LuxuryScene({ treeState, handTarget, customImages }: LuxuryScene
       <color attach="background" args={['#030b07']} />
       <fog attach="fog" args={['#030b07', 24, 52]} />
 
-      {/* Lobby HDRI Environment Lighting */}
-      <Environment preset="lobby" />
+      {/* Procedural Offline Luxury Lobby Environment (no external HDRI network request) */}
+      <Environment resolution={256} frames={1}>
+        <Lightformer
+          form="ring"
+          intensity={2.4}
+          color="#fde68a"
+          position={[0, 10, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={12}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          color="#fef3c7"
+          position={[12, 4, 8]}
+          rotation={[0, -Math.PI / 3, 0]}
+          scale={[10, 8, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.6}
+          color="#fbbf24"
+          position={[-12, 3, -6]}
+          rotation={[0, (Math.PI * 2) / 3, 0]}
+          scale={[10, 6, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.1}
+          color="#10b981"
+          position={[0, -6, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[18, 18, 1]}
+        />
+        <Lightformer
+          form="circle"
+          intensity={1.8}
+          color="#fffbeb"
+          position={[0, 2, 14]}
+          rotation={[0, Math.PI, 0]}
+          scale={6}
+        />
+      </Environment>
 
       {/* Dramatic Trump-style Warm Gold & Emerald Key Lights */}
       <ambientLight intensity={0.25} color="#064e3b" />

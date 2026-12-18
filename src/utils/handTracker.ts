@@ -50,25 +50,44 @@ export function analyzeHand(landmarks: NormalizedLandmark[]): HandDetectionResul
 
 let cachedLandmarker: HandLandmarker | null = null;
 
+function getLocalAssetUrl(relativePath: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}/${relativePath.replace(/^\/+/, '')}`;
+}
+
 export async function createHandLandmarker(): Promise<HandLandmarker> {
   if (cachedLandmarker) return cachedLandmarker;
 
-  const vision = await FilesetResolver.forVisionTasks(
-    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm'
-  );
+  const wasmRoot = getLocalAssetUrl('mediapipe/wasm');
+  const modelAssetPath = getLocalAssetUrl('mediapipe/hand_landmarker.task');
+  const vision = await FilesetResolver.forVisionTasks(wasmRoot);
 
-  cachedLandmarker = await HandLandmarker.createFromOptions(vision, {
-    baseOptions: {
-      modelAssetPath:
-        'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-      delegate: 'GPU',
-    },
-    runningMode: 'VIDEO',
+  const commonOptions = {
+    runningMode: 'VIDEO' as const,
     numHands: 1,
     minHandDetectionConfidence: 0.45,
     minHandPresenceConfidence: 0.45,
     minTrackingConfidence: 0.45,
-  });
+  };
+
+  try {
+    cachedLandmarker = await HandLandmarker.createFromOptions(vision, {
+      ...commonOptions,
+      baseOptions: {
+        modelAssetPath,
+        delegate: 'GPU',
+      },
+    });
+  } catch (gpuError) {
+    console.warn('GPU hand landmarker delegate unavailable, falling back to CPU:', gpuError);
+    cachedLandmarker = await HandLandmarker.createFromOptions(vision, {
+      ...commonOptions,
+      baseOptions: {
+        modelAssetPath,
+        delegate: 'CPU',
+      },
+    });
+  }
 
   return cachedLandmarker;
 }
